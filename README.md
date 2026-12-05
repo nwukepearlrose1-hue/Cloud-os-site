@@ -1,42 +1,61 @@
-
-
 # Cloud-os-site
 
-A small three-page static website built for the Cloud OS module of Operating Systems Design (CCIS-673). It is hosted on Cloudflare (Workers static assets, Free plan) and deployed from this GitHub repository.
+A small three-page static website built for the Cloud OS module of Operating Systems Design (CCIS-673).
+It is hosted on **Cloudflare Workers (static assets, Free plan)** and deployed automatically from this
+GitHub repository. Cloudflare is used in place of Azure Static Web Apps with the instructor's permission.
 
-# Pages
+**Live site:** https://cloud-os-site.YOUR-SUBDOMAIN.workers.dev
 
-- `index.html`: includes project introduction
-- `progress_page.html`: project and assignment progress
-- `architecture.html`: Cloud OS architecture and the responsibility boundary (to be added)
-- `404.html`: custom page for unknown URLs
+## Pages
 
-# Folder layout
+- `index.html`: project introduction
+- `progress.html`: assignment checklist and an interactive progress tracker
+- `architecture.html`: how a request reaches the site, and what Cloudflare manages vs. what I manage
+- `404.html`: custom page for unknown URLs (served with HTTP status 404)
+
+## Folder layout
 
 ```
 Cloud-os-site/
-├── public/            # files provided to visitors
+├── public/              # everything served to visitors
 │   ├── index.html
-│   ├── progress_page.html
+│   ├── progress.html
 │   ├── architecture.html
 │   ├── 404.html
-│   └── _headers       # custom security headers
-├── wrangler.json      # tells Cloudflare to serve ./public and use 404.html for missing paths
+│   ├── style.css        # shared styles
+│   ├── script.js        # progress tracker (validates input 0–5)
+│   └── _headers         # security headers: X-Content-Type-Options, X-Frame-Options
+├── wrangler.json        # serve ./public; use 404.html for missing paths
 └── README.md
 ```
 
-# Local Test
+## Local test
 
-1. Clone the repo and open the `public/` folder.
-2. Start a local server: `python3 -m http.server 8000` from inside `public/`.
-3. Visit `http://localhost:8000` and click every navigation link.
-4. Try the interactive element on each page.
-5. Visit `http://localhost:8000/does-not-exist` to check unknown-URL behavior. (The basic Python server shows its own error page. The custom 404 appears on the deployed site.)
+**Option A: same behavior as Cloudflare** (needs Node.js):
+```bash
+npx wrangler dev
+```
+Open http://localhost:8787.
 
-# Deployment
+**Option B: quick preview** (needs Python only):
+```bash
+cd public
+python3 -m http.server 8000
+```
+Open http://localhost:8000. This server shows its own error page instead of `404.html`, and ignores `_headers`.
 
-Pushing to `main` triggers a Cloudflare build that publishes the contents of `public/` over HTTPS. Live URL: <add your URL here>
+Test checklist:
+1. Click every navigation link on every page.
+2. On the Progress page, enter 3 and click **Update** (should show 60%). Then try 7 and an empty box (should show an error).
+3. Visit `/does-not-exist`: the custom 404 page appears. With Option A, `curl -I http://localhost:8787/does-not-exist` shows `404 Not Found`.
+4. `curl -I http://localhost:8787/` shows `x-content-type-options: nosniff` and `x-frame-options: DENY`.
 
-# Notes
+## Deployment
 
-Only public or synthetic content is included. No credentials, student ID, or personal contact information is stored in this repository.
+Pushing to `main` triggers a Cloudflare build that publishes `public/` over HTTPS.
+Pull requests and other branches get their own preview deployment, separate from production.
+
+## Notes
+
+Only public or synthetic content is included. No credentials, student ID, account IDs or personal
+contact information are stored in this repository.udent ID, or personal contact information is stored in this repository.
