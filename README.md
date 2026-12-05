@@ -4,7 +4,7 @@ A small three-page static website built for the Cloud OS module of Operating Sys
 It is hosted on **Cloudflare Workers (static assets, Free plan)** and deployed automatically from this
 GitHub repository. Cloudflare is used in place of Azure Static Web Apps with the instructor's permission.
 
-**Live site:** https://cloud-os-site.YOUR-SUBDOMAIN.workers.dev
+**Live site:** [https://cloud-os-site.pearlrose-nwuke.workers.dev]
 
 ## Pages
 
