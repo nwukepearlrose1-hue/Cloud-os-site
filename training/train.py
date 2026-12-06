@@ -17,7 +17,7 @@ import numpy as np
 SEED = 42
 N_SAMPLES = 500
 TEST_FRACTION = 0.2
-MODEL_VERSION = "1.1.0"
+MODEL_VERSION = "1.0.0"
 
 FEATURES = ["concurrency", "payload_kb"]  # order matters: weights follow this order
 RANGES = {"concurrency": [1, 100], "payload_kb": [1, 1000]}
