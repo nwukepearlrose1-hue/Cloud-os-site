@@ -1,0 +1,40 @@
+{
+  "modelVersion": "1.0.0",
+  "modelType": "linear_regression_ols",
+  "trainingSeed": 42,
+  "features": [
+    "concurrency",
+    "payload_kb"
+  ],
+  "ranges": {
+    "concurrency": [
+      1,
+      100
+    ],
+    "payload_kb": [
+      1,
+      1000
+    ]
+  },
+  "preprocessing": "none: raw feature values, no scaling",
+  "intercept": 19.732008793867664,
+  "weights": [
+    1.8132047685729962,
+    0.049124897250269806
+  ],
+  "units": "ms",
+  "target": "synthetic_request_latency",
+  "metrics": {
+    "test_mae": 6.2452,
+    "baseline_test_mae": 48.8835
+  },
+  "split": {
+    "train": 400,
+    "test": 100,
+    "test_fraction": 0.2
+  },
+  "environment": {
+    "python": "3.13.9",
+    "numpy": "2.5.3"
+  }
+}

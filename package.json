@@ -1,0 +1,13 @@
+{
+  "name": "cloud-os-site",
+  "private": true,
+  "description": "Cloud OS project: static site + small ML model API on Cloudflare Workers",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "tail": "wrangler tail"
+  },
+  "devDependencies": {
+    "wrangler": "^4.171.0"
+  }
+}

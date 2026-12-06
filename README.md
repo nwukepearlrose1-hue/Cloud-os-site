@@ -59,3 +59,46 @@ Pull requests and other branches get their own preview deployment, separate from
 
 Only public or synthetic content is included. No credentials, student ID, account IDs or personal
 contact information are stored in this repository.udent ID, or personal contact information is stored in this repository.
+
+---
+
+## Assignment 2: Small ML model API
+
+`public/predict.html` sends JSON to `POST /api/predict`, which runs a small linear model and returns a prediction.
+A Cloudflare Worker (`src/index.js`) handles `/api/*`; every other path is still served from `public/`.
+
+```
+Browser form → HTTPS /api/predict → Cloudflare Worker (V8 isolate) → bundled src/model.json → JSON prediction
+```
+
+### Added files
+
+| Path | Purpose |
+|---|---|
+| `training/train.py` | Synthetic data (seed 42), fixed 80/20 split, least-squares fit on train only, mean baseline, test MAE; writes `src/model.json` |
+| `requirements.txt` | Python dependency versions |
+| `src/model.json` | Versioned model: feature names and order, allowed ranges, preprocessing, seed, intercept, weights, metrics |
+| `src/index.js` | `GET /api/health`, `POST /api/predict` with input validation; other paths → static files |
+| `public/predict.html` | Form with loading, success and error states |
+| `tests/api_tests.sh` | 10 API test cases (5 valid, 5 invalid) |
+| `tests/compare_local.py` | Deployed vs. local predictions (tolerance 0.01 ms) |
+| `tests/latency.sh` | 1 first request + 10 later requests, median |
+| `package.json` | Wrangler (Cloudflare CLI) for local testing |
+
+### Train and test locally
+
+```bash
+pip install -r requirements.txt
+python training/train.py        # Model MAE 6.25 ms vs. baseline 48.88 ms
+npm install
+npx wrangler dev                # http://localhost:8787 → Predictor page
+bash tests/api_tests.sh http://localhost:8787
+```
+
+### API input schema
+
+`POST /api/predict` with exactly `{"concurrency": <1–100>, "payload_kb": <1–1000>}` (finite numbers).
+Valid → `200 {"prediction", "units": "ms", "modelVersion"}`. Anything else → `400 {"error", "modelVersion"}`.
+
+The data is synthetic: the model recovers the formula that generated it and does not predict real cloud latency.
+No secrets or keys are used anywhere; the API is intentionally public because the model and data are toy examples.
