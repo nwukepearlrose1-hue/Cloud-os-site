@@ -1,0 +1,7 @@
+node_modules/
+.wrangler/
+.venv/
+venv/
+__pycache__/
+.dev.vars
+.env

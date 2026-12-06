@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Predictor | Cloud OS Project</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .predict-form { display: grid; gap: 0.75rem; max-width: 24rem; }
+    .predict-form label { display: grid; gap: 0.25rem; font-weight: 600; }
+    .predict-form input { padding: 0.5rem; font-size: 1rem; }
+    .predict-form button { padding: 0.6rem; font-size: 1rem; cursor: pointer; }
+    #out { padding: 0.75rem; border-radius: 6px; margin-top: 1rem; min-height: 1.5rem; }
+    #out.loading { background: #eef3fb; }
+    #out.ok { background: #e7f6e7; }
+    #out.err { background: #fdeaea; }
+    .note { color: #555; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <nav aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="progress.html">Progress</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="predict.html">Predictor</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Request Latency Predictor</h1>
+    <p>This page sends your inputs to a small API at <code>/api/predict</code>. The API runs a
+       linear model I trained on my own computer and returns a predicted latency.</p>
+    <p class="note">The model was trained on <strong>synthetic</strong> data. It is a demonstration,
+       not a real prediction of cloud performance.</p>
+
+    <form id="predict-form" class="predict-form" novalidate>
+      <label for="concurrency">Concurrent requests (1 to 100)
+        <input id="concurrency" type="number" min="1" max="100" step="any" required value="10">
+      </label>
+      <label for="payload_kb">Payload size in KB (1 to 1000)
+        <input id="payload_kb" type="number" min="1" max="1000" step="any" required value="100">
+      </label>
+      <button type="submit" id="btn">Predict latency</button>
+    </form>
+
+    <div id="out" role="status" aria-live="polite"></div>
+    <p class="note" id="version"></p>
+  </main>
+
+  <footer>
+    <p>Cloud OS Assignment 2</p>
+  </footer>
+
+  <script>
+    const form = document.getElementById('predict-form');
+    const out = document.getElementById('out');
+    const btn = document.getElementById('btn');
+
+    function show(text, cls) {
+      out.textContent = text;
+      out.className = cls;
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      btn.disabled = true;
+      show('Loading…', 'loading');
+      try {
+        const res = await fetch('/api/predict', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            concurrency: Number(document.getElementById('concurrency').value),
+            payload_kb: Number(document.getElementById('payload_kb').value),
+          }),
+        });
+        const data = await res.json();
+        if (res.ok) {
+          show('Predicted latency: ' + data.prediction + ' ' + data.units +
+               ' (model v' + data.modelVersion + ')', 'ok');
+        } else {
+          show('Error ' + res.status + ': ' + data.error, 'err');
+        }
+      } catch (err) {
+        show('Network error: could not reach the API.', 'err');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    fetch('/api/health')
+      .then((r) => r.json())
+      .then((d) => {
+        document.getElementById('version').textContent =
+          'API status: ' + d.status + ', model v' + d.modelVersion;
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>
